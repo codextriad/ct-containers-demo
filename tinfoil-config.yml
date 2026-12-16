@@ -1,18 +1,36 @@
-# Tinfoil Container Configuration
-# For updates: edit this file, commit, run the workflow (e.g., v0.0.2)
+# Tinfoil Container Configuration — CT pilot soak (Gate-3)
+# Hermes Agent headless (gateway API server :8642) inside the attested enclave.
+# Model calls egress ONLY to Tinfoil's own attested inference API.
+# For updates: edit this file, commit, dispatch the release workflow (e.g. v0.1.1).
 cvm-version: 0.14.7
 cpus: 2
 memory: 8192
 
+networks:
+  inference:
+    egress: allowlist
+    allow:
+      - api.tinfoil.sh
+
 containers:
-  - name: "hello-world"
-    image: "ghcr.io/tinfoilsh/tinfoil-containers-hello-world@sha256:c943b1cab16409e2e686ad71deab30364c27421852cdd6b3080df1c7a38331ed"
+  - name: hermes
+    image: "ghcr.io/codextriad/ct-hermes-pilot@sha256:47fc47484ed5dba5be544241c1a552405646cf6597af4fb6b93dafb5934e7ccb"
     env:
-      - MESSAGE: "Hello from Tinfoil"
+      - TZ: "America/Chicago"
     secrets:
-      - GREETING_TOKEN
+      - API_SERVER_KEY
+      - HERMES_CUSTOM_TINFOIL_ATTESTED_API_KEY
+    networks: [inference]
+    tmpfs:
+      /data: "size=1g"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8642"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
 shim:
-  upstream-port: 8080
+  upstream-port: 8642
   paths:
     - /*
