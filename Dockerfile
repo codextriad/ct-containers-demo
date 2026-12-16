@@ -2,7 +2,7 @@
 # (nousresearch/hermes-agent v1.0.4, digest verified against the estate monitor 12-15)
 FROM nousresearch/hermes-agent@sha256:d4d5a7ccb8970eb225a094b96e310c3ab72f7ce271d79e9c54e91b5e7bf2bd7b
 
-# CT pilot layer: measured config + boot seeder. No secrets baked — ever.
+# CT pilot layer: measured config + boot seeder. No secrets baked — ever. (retry: package link now exists)
 COPY pilot/config.yaml /opt/ct-pilot/config.yaml
 COPY pilot/start.sh /opt/ct-pilot/start.sh
 RUN chmod +x /opt/ct-pilot/start.sh
