@@ -1,0 +1,28 @@
+name: build-image
+# Builds the CT pilot Hermes image and publishes to ghcr.io/codextriad.
+# First-party steps only (docker CLI is preinstalled on GitHub runners).
+on:
+  push:
+    paths: ["Dockerfile", "pilot/**"]
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Log in to GHCR
+        run: echo "${{ github.token }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Build
+        run: docker build -t ghcr.io/codextriad/ct-hermes-pilot:v0.1.0 -t ghcr.io/codextriad/ct-hermes-pilot:latest .
+      - name: Push
+        run: docker push --all-tags ghcr.io/codextriad/ct-hermes-pilot
+      - name: Record digest
+        run: |
+          DIGEST=$(docker buildx imagetools inspect ghcr.io/codextriad/ct-hermes-pilot:v0.1.0 --format '{{json .Manifest.Digest}}' | tr -d '"')
+          echo "IMAGE_DIGEST=$DIGEST" | tee digest.txt

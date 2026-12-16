@@ -1,0 +1,20 @@
+model:
+  default: glm-5-3
+  provider: custom:tinfoil-attested
+  base_url: https://api.tinfoil.sh/v1
+  api_mode: chat_completions
+agent:
+  max_turns: 60
+  reasoning_effort: low
+memory:
+  memory_enabled: false
+security:
+  approvals:
+    single_query_mode: approve
+gateway:
+  api_server:
+    max_concurrent_runs: 4
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false
